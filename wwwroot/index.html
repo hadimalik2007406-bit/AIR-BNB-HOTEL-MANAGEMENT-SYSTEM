@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solène — Boutique Stays &amp; Suites</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sol-bg:#110E0C;
+    --sol-surface:#1B1613;
+    --sol-card:rgba(28,23,19,0.78);
+    --sol-ink:#F5EFE6;
+    --sol-slate:#A89F91;
+    --sol-gold:#D4AF7A;
+    --sol-coral:#FF385C;
+    --sol-coral-hover:#E31C5F;
+    --sol-border:rgba(212,175,122,0.18);
+    --ease-state:cubic-bezier(0.2,0,0,1);
+    --ease-enter:cubic-bezier(0.16,1,0.3,1);
+  }
+  body{font-family:'DM Sans',system-ui,sans-serif;color:var(--sol-ink);background:var(--sol-bg);overflow-x:hidden}
+  .serif{font-family:'Fraunces',Georgia,serif;letter-spacing:-0.02em}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  .tabular-nums{font-variant-numeric:tabular-nums}
+
+  /* Ambient warm-luxury backdrop */
+  .lux-backdrop{
+    background:
+      radial-gradient(900px 520px at 12% 8%, rgba(212,175,122,0.14), transparent 60%),
+      radial-gradient(760px 480px at 88% 18%, rgba(255,56,92,0.12), transparent 62%),
+      radial-gradient(640px 460px at 50% 92%, rgba(165,116,79,0.12), transparent 65%),
+      #110E0C;
+  }
+
+  /* Glassmorphism navbar & panels */
+  .glass-nav{
+    background:rgba(17,14,12,0.72);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    border-bottom:1px solid rgba(212,175,122,0.14);
+  }
+  .glass-panel{
+    background:linear-gradient(160deg, rgba(33,27,22,0.88), rgba(20,16,14,0.92));
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(212,175,122,0.2);
+    box-shadow:0 28px 64px -18px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  .shake{animation:shake .4s var(--ease-state)}
+  @keyframes pulse-dot{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}100%{box-shadow:0 0 0 8px rgba(34,197,94,0)}}
+  .live{animation:pulse-dot 1.8s infinite}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .tick{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .5s .18s var(--ease-enter) forwards}
+
+  @keyframes sol-fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes sol-pop-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes sol-fade-in{from{opacity:0}to{opacity:1}}
+  @keyframes sol-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @keyframes sol-shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  @keyframes sol-ripple-anim{to{transform:scale(3.6);opacity:0}}
+
+  .view{animation:sol-fade-up 340ms var(--ease-enter) both}
+  .stagger-item{opacity:0;animation:sol-fade-up 340ms var(--ease-enter) both;animation-delay:calc(min(var(--i,0),12)*45ms)}
+  .sol-modal{animation:sol-pop-in 280ms var(--ease-enter) both}
+  .sol-backdrop{animation:sol-fade-in 200ms var(--ease-state) both}
+  .float-card{animation:sol-float 5.8s ease-in-out infinite}
+
+  /* Scroll-reveal animations */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity 650ms var(--ease-enter),transform 650ms var(--ease-enter)}
+  .reveal.is-visible{opacity:1;transform:none}
+
+  .shimmer{background:linear-gradient(90deg,#F4EFE6 25%,#FAF7F2 50%,#F4EFE6 75%);background-size:200% 100%;animation:sol-shimmer 1.35s linear infinite}
+
+  /* Hover-lift room cards (landing showcase + signed-in app) */
+  .sol-card{transition:transform 340ms var(--ease-enter),box-shadow 340ms var(--ease-enter),border-color 180ms var(--ease-state)}
+  .sol-card:hover{transform:translateY(-6px);box-shadow:0 22px 44px -14px rgba(0,0,0,0.45);border-color:rgba(212,175,122,0.45)}
+  .sol-card .sol-card-img{transition:transform 520ms var(--ease-enter)}
+  .sol-card:hover .sol-card-img{transform:scale(1.06)}
+
+  /* Button click ripple */
+  button,.sol-btn,a[class*="rounded-"]{position:relative;overflow:hidden;transition:transform 160ms var(--ease-state),background-color 160ms var(--ease-state),border-color 160ms var(--ease-state),box-shadow 160ms var(--ease-state),color 160ms var(--ease-state)}
+  button:active:not(:disabled),.sol-btn:active:not(:disabled){transform:scale(0.97)}
+  .sol-ripple{position:absolute;border-radius:9999px;background:rgba(255,255,255,0.32);transform:scale(0);pointer-events:none;animation:sol-ripple-anim 550ms cubic-bezier(0.22,1,0.36,1) forwards}
+
+  .otp-box{transition:transform 160ms var(--ease-state),border-color 160ms var(--ease-state),box-shadow 160ms var(--ease-state),background-color 160ms var(--ease-state)}
+  .otp-box:focus{transform:translateY(-2px)}
+
+  .step-fill{transition:width 420ms var(--ease-enter),background-color 240ms var(--ease-state)}
+  .sol-drawer-panel{transition:transform 340ms var(--ease-enter)!important}
+  .sol-drawer-back{transition:opacity 240ms var(--ease-state)!important}
+
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.stagger-item,.reveal{opacity:1;transform:none}.tick{stroke-dashoffset:0}}
+  input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(212,175,122,.28);border-color:#D4AF7A}
+</style>
+</head>
+<body class="bg-[#110E0C] text-[#F5EFE6]">
+
+<div id="boot" class="flex min-h-screen items-center justify-center bg-[#110E0C]" role="status" aria-label="Loading">
+  <svg class="animate-spin text-[#D4AF7A]" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9"/></svg>
+</div>
+
+<div id="login-shell" class="lux-backdrop hidden min-h-screen flex-col">
+
+  <!-- Glassmorphism Sticky Navbar -->
+  <header class="glass-nav sticky top-0 z-40">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
+      <a href="#top" class="flex items-center gap-2.5 text-[#F5EFE6]">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="5" fill="#D4AF7A"/><g stroke="#D4AF7A" stroke-width="2" stroke-linecap="round"><path d="M14 2v4M14 22v4M2 14h4M22 14h4M5.5 5.5l2.8 2.8M19.7 19.7l2.8 2.8M5.5 22.5l2.8-2.8M19.7 8.3l2.8-2.8"/></g></svg>
+        <span class="serif text-2xl font-semibold tracking-tight">Solène</span>
+        <span class="hidden rounded-full border border-[#D4AF7A]/30 bg-[#D4AF7A]/10 px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-widest text-[#D4AF7A] sm:inline-block">Boutique Stays</span>
+      </a>
+      <nav class="hidden items-center gap-7 text-sm font-medium text-[#A89F91] md:flex">
+        <a href="#suites" class="transition hover:text-[#F5EFE6]">Curated Suites</a>
+        <a href="#destinations" class="transition hover:text-[#F5EFE6]">Destinations</a>
+        <a href="#auth-card" class="transition hover:text-[#F5EFE6]">Member Access</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <a href="#auth-card" onclick="document.getElementById('identifier')?.focus()" class="sol-btn rounded-full border border-[#D4AF7A]/35 bg-[#D4AF7A]/10 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#F5EFE6] hover:bg-[#D4AF7A] hover:text-[#110E0C]">Sign in</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero + Auth Split -->
+  <section id="top" class="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:py-16">
+    <!-- Left Editorial Showcase -->
+    <div class="reveal is-visible lg:col-span-7">
+      <div class="inline-flex items-center gap-2 rounded-full border border-[#D4AF7A]/25 bg-[#D4AF7A]/10 px-3.5 py-1.5 text-xs font-medium text-[#D4AF7A]">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#D4AF7A]"></span>
+        Lahore · Karachi · Islamabad · Hunza · Skardu
+      </div>
+      <h1 class="serif mt-5 text-4xl font-medium leading-[1.08] text-[#F5EFE6] sm:text-5xl lg:text-[3.4rem]">
+        Sanctuaries crafted for unhurried stays.
+      </h1>
+      <p class="mt-4 max-w-xl text-base leading-relaxed text-[#A89F91] sm:text-lg">
+        From Clifton sea-breeze terraces to Upper Kachura lakeside suites — reserve architect-curated rooms with instant 6-digit OTP verification and concierge dining.
+      </p>
+
+      <!-- Floating Glass Reservation Preview + Hero Photo -->
+      <div class="relative mt-8 overflow-hidden rounded-3xl border border-[#D4AF7A]/20 bg-[#1B1613] shadow-2xl">
+        <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1400&q=80" alt="Solène boutique suite" class="h-64 w-full object-cover opacity-85 sm:h-80">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#110E0C] via-[#110E0C]/35 to-transparent"></div>
+        <div class="float-card absolute bottom-5 left-5 right-5 flex flex-col justify-between gap-4 rounded-2xl border border-white/15 bg-[#161210]/80 p-4 backdrop-blur-md sm:flex-row sm:items-center">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">Available tonight</span>
+              <span class="mono text-xs text-[#A89F91]">#SL-48210</span>
+            </div>
+            <p class="serif mt-1.5 text-lg font-medium text-[#F5EFE6]">Clifton Seaview Suite</p>
+            <p class="text-xs text-[#A89F91]">2 guests · Private terrace · Breakfast included</p>
+          </div>
+          <div class="text-left sm:text-right">
+            <p class="mono text-lg font-semibold text-[#D4AF7A]">Rs 18,500</p>
+            <p class="text-[11px] text-[#A89F91]">per night</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center gap-6 text-xs text-[#A89F91]">
+        <span class="flex items-center gap-2"><span class="text-[#D4AF7A] tracking-widest" aria-label="5 out of 5 stars">★★★★★</span> 4.96 guest rating</span>
+        <span>·</span>
+        <span>21 hand-picked rooms across 7 cities</span>
+        <span>·</span>
+        <span>From Rs 2,500 / night</span>
+      </div>
+    </div>
+
+    <!-- Right Auth Card (All original IDs & hooks preserved) -->
+    <div id="auth-card" class="reveal is-visible lg:col-span-5">
+      <div class="glass-panel mx-auto w-full max-w-[440px] rounded-3xl p-6 sm:p-8">
+
+        <!-- Step 1: login -->
+        <section id="view-login" class="view">
+          <h2 class="serif text-3xl font-semibold text-[#F5EFE6]">Welcome back</h2>
+          <p class="mt-1 text-sm text-[#A89F91]">Sign in to find a room or manage the inventory.</p>
+
+          <div role="tablist" aria-label="Account type" class="mt-6 grid grid-cols-2 rounded-full border border-white/10 bg-[#120F0D] p-1 text-sm font-medium">
+            <button role="tab" data-role="Customer" class="role rounded-full py-2 transition">Customer</button>
+            <button role="tab" data-role="Admin" class="role rounded-full py-2 transition">Admin</button>
+          </div>
+
+          <div role="tablist" aria-label="Sign-in method" class="mt-5 flex gap-5 border-b border-white/10 text-sm font-medium">
+            <button role="tab" data-method="password" class="method -mb-px border-b-2 pb-2">Email and password</button>
+            <button role="tab" data-method="code" class="method -mb-px border-b-2 pb-2">One-time code</button>
+          </div>
+
+          <form id="login-form" class="mt-5 space-y-4" novalidate>
+            <div>
+              <label id="id-label" for="identifier" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#A89F91]">Work email</label>
+              <input id="identifier" autocomplete="username" class="w-full rounded-xl border border-white/15 bg-[#120F0D]/90 px-3.5 py-3 text-sm text-[#F5EFE6] placeholder-[#6F675C]" aria-describedby="login-error">
+            </div>
+            <div id="pw-wrap">
+              <div class="mb-1.5 flex justify-between text-xs"><label for="password" class="font-semibold uppercase tracking-wider text-[#A89F91]">Password</label>
+                <a href="#" class="text-[#D4AF7A] underline-offset-2 hover:underline" id="forgot">Forgot password?</a></div>
+              <div class="relative">
+                <input id="password" type="password" autocomplete="current-password" class="w-full rounded-xl border border-white/15 bg-[#120F0D]/90 px-3.5 py-3 pr-11 text-sm text-[#F5EFE6]">
+                <button type="button" id="eye" aria-label="Show password" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#A89F91] hover:text-[#F5EFE6]">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-sm text-[#A89F91]"><input type="checkbox" id="keep" class="h-4 w-4 accent-[#FF385C]" checked> Keep me signed in for 30 days</label>
+            <p id="login-error" role="alert" class="hidden rounded-xl border border-[#FF385C]/30 bg-[#FF385C]/10 px-3 py-2 text-sm text-[#FF8FA3]"></p>
+            <button id="submit" class="sol-btn flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF385C] py-3 font-semibold text-white shadow-lg shadow-[#FF385C]/25 hover:bg-[#E31C5F]">Continue</button>
+          </form>
+
+          <div class="my-5 flex items-center gap-3 text-xs text-[#6F675C]"><span class="h-px flex-1 bg-white/10"></span>or continue with<span class="h-px flex-1 bg-white/10"></span></div>
+          <div class="grid grid-cols-2 gap-3 text-sm font-medium">
+            <button class="sso rounded-xl border border-white/15 bg-white/5 py-2.5 text-[#F5EFE6] hover:bg-white/10">Google</button>
+            <button class="sso rounded-xl border border-white/15 bg-white/5 py-2.5 text-[#F5EFE6] hover:bg-white/10">Microsoft</button>
+          </div>
+          <p class="mt-6 text-center text-sm text-[#A89F91]">New to Solène? <button id="to-signup" class="font-semibold text-[#D4AF7A] underline underline-offset-4">Create an account</button></p>
+        </section>
+
+        <!-- Sign up -->
+        <section id="view-signup" class="view hidden">
+          <h2 class="serif text-3xl font-semibold text-[#F5EFE6]">Create your account</h2>
+          <p class="mt-1 text-sm text-[#A89F91]">Create a guest account to browse and book rooms.</p>
+          <form id="signup-form" class="mt-5 space-y-4" novalidate>
+            <div><label for="su-name" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#A89F91]">Full name</label><input id="su-name" autocomplete="name" class="w-full rounded-xl border border-white/15 bg-[#120F0D]/90 px-3.5 py-3 text-sm text-[#F5EFE6]"></div>
+            <div><label for="su-email" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#A89F91]">Email</label><input id="su-email" type="email" autocomplete="email" placeholder="name@example.com" class="w-full rounded-xl border border-white/15 bg-[#120F0D]/90 px-3.5 py-3 text-sm text-[#F5EFE6] placeholder-[#6F675C]"></div>
+            <div><label for="su-phone" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#A89F91]">Phone <span class="font-normal lowercase text-[#6F675C]">(optional)</span></label><input id="su-phone" type="tel" autocomplete="tel" placeholder="+92 300 1234567" class="w-full rounded-xl border border-white/15 bg-[#120F0D]/90 px-3.5 py-3 text-sm text-[#F5EFE6] placeholder-[#6F675C]"></div>
+            <div><label for="su-pw" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#A89F91]">Password</label><input id="su-pw" type="password" autocomplete="new-password" class="w-full rounded-xl border border-white/15 bg-[#120F0D]/90 px-3.5 py-3 text-sm text-[#F5EFE6]">
+              <div class="mt-2 flex items-center gap-1" aria-hidden="true"><span class="bar h-1 flex-1 rounded bg-white/10"></span><span class="bar h-1 flex-1 rounded bg-white/10"></span><span class="bar h-1 flex-1 rounded bg-white/10"></span><span class="bar h-1 flex-1 rounded bg-white/10"></span><span id="su-strength" class="ml-2 w-12 text-xs text-[#A89F91]"></span></div></div>
+            <label class="flex items-start gap-2 text-xs text-[#A89F91]"><input type="checkbox" id="su-terms" class="mt-0.5 h-4 w-4 accent-[#FF385C]"> I agree to the Terms of Service and Privacy Policy.</label>
+            <p id="su-error" role="alert" class="hidden rounded-xl border border-[#FF385C]/30 bg-[#FF385C]/10 px-3 py-2 text-sm text-[#FF8FA3]"></p>
+            <button id="su-submit" class="sol-btn flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF385C] py-3 font-semibold text-white shadow-lg shadow-[#FF385C]/25 hover:bg-[#E31C5F]">Create account</button>
+          </form>
+          <p class="mt-5 text-center text-sm text-[#A89F91]">Already have an account? <button id="to-login" class="font-semibold text-[#D4AF7A] underline underline-offset-4">Sign in</button></p>
+        </section>
+
+        <!-- Step 2: OTP -->
+        <section id="view-otp" class="view hidden">
+          <button id="back" class="mb-5 text-sm text-[#A89F91] hover:text-[#F5EFE6]">← Back to login</button>
+          <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-[#D4AF7A]/30 bg-[#D4AF7A]/10 text-[#D4AF7A]">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <h2 class="serif text-3xl font-semibold text-[#F5EFE6]">Verify your identity</h2>
+          <p class="mt-1 text-sm text-[#A89F91]">We sent a 6-digit security code to <span id="dest" class="font-medium text-[#F5EFE6]"></span></p>
+          <div id="otp" class="mt-6 flex justify-between gap-2" role="group" aria-label="6-digit verification code"></div>
+          <p id="otp-error" role="alert" class="mt-3 hidden rounded-xl border border-[#FF385C]/30 bg-[#FF385C]/10 px-3 py-2 text-sm text-[#FF8FA3]"></p>
+          <button id="verify" class="sol-btn mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF385C] py-3 font-semibold text-white shadow-lg shadow-[#FF385C]/25 hover:bg-[#E31C5F]">Verify code</button>
+          <p class="mt-4 text-center text-sm text-[#A89F91]"><span id="timer">Resend code in 00:30</span>
+            <button id="resend" class="hidden font-semibold text-[#D4AF7A] underline underline-offset-4">Resend verification code</button></p>
+        </section>
+
+        <div class="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-[11px] text-[#A89F91]">
+          <span class="flex items-center gap-2"><span class="live h-2 w-2 rounded-full bg-emerald-400"></span>Booking &amp; OTP systems live</span>
+          <span class="flex gap-3"><a href="#suites" class="hover:text-[#F5EFE6]">Suites</a><a href="#destinations" class="hover:text-[#F5EFE6]">Locations</a></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Curated Suites Showcase (Scroll-reveal + Hover-lift cards) -->
+  <section id="suites" class="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8">
+    <div class="reveal flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#D4AF7A]">Signature Collection</p>
+        <h2 class="serif mt-2 text-3xl font-medium text-[#F5EFE6] sm:text-4xl">Designed for quiet luxury</h2>
+      </div>
+      <p class="max-w-md text-sm text-[#A89F91]">Sign in above to unlock live availability, instant booking, and 24/7 concierge dining.</p>
+    </div>
+
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <article class="sol-card reveal group overflow-hidden rounded-3xl border border-white/10 bg-[#1B1613]">
+        <div class="overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80" alt="Karimabad Eagle Nest Suite" class="sol-card-img h-56 w-full object-cover" loading="lazy">
+        </div>
+        <div class="p-5">
+          <div class="flex items-center justify-between text-xs text-[#D4AF7A]"><span>Hunza · Karimabad</span><span class="mono">4.98 ★</span></div>
+          <h3 class="serif mt-1.5 text-xl font-medium text-[#F5EFE6]">Eagle Nest Panoramic Suite</h3>
+          <p class="mt-1.5 text-sm text-[#A89F91]">Floor-to-ceiling glazing facing Rakaposhi with stone hearth &amp; private terrace.</p>
+        </div>
+      </article>
+
+      <article class="sol-card reveal group overflow-hidden rounded-3xl border border-white/10 bg-[#1B1613]">
+        <div class="overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80" alt="Upper Kachura Lakeside Suite" class="sol-card-img h-56 w-full object-cover" loading="lazy">
+        </div>
+        <div class="p-5">
+          <div class="flex items-center justify-between text-xs text-[#D4AF7A]"><span>Skardu · Upper Kachura</span><span class="mono">4.95 ★</span></div>
+          <h3 class="serif mt-1.5 text-xl font-medium text-[#F5EFE6]">Upper Kachura Lakeside</h3>
+          <p class="mt-1.5 text-sm text-[#A89F91]">Over-water timber deck, alpine fireplace, and private chef dining on request.</p>
+        </div>
+      </article>
+
+      <article class="sol-card reveal group overflow-hidden rounded-3xl border border-white/10 bg-[#1B1613]">
+        <div class="overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1000&q=80" alt="Gulberg Heritage Loft" class="sol-card-img h-56 w-full object-cover" loading="lazy">
+        </div>
+        <div class="p-5">
+          <div class="flex items-center justify-between text-xs text-[#D4AF7A]"><span>Lahore · Gulberg III</span><span class="mono">4.92 ★</span></div>
+          <h3 class="serif mt-1.5 text-xl font-medium text-[#F5EFE6]">Gulberg Heritage Loft</h3>
+          <p class="mt-1.5 text-sm text-[#A89F91]">Warm teak interiors, espresso bar, and courtyard garden steps from MM Alam.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Destinations Strip -->
+  <section id="destinations" class="mx-auto w-full max-w-7xl px-5 pb-16 sm:px-8">
+    <div class="reveal grid gap-4 rounded-3xl border border-white/10 bg-[#181310] p-6 sm:grid-cols-3 sm:p-8">
+      <div>
+        <p class="mono text-2xl font-semibold text-[#D4AF7A]">01</p>
+        <h3 class="serif mt-2 text-lg font-medium text-[#F5EFE6]">6-Digit Email OTP</h3>
+        <p class="mt-1 text-sm text-[#A89F91]">Passwordless or 2-step Gmail SMTP verification keeps every guest &amp; admin session protected.</p>
+      </div>
+      <div>
+        <p class="mono text-2xl font-semibold text-[#D4AF7A]">02</p>
+        <h3 class="serif mt-2 text-lg font-medium text-[#F5EFE6]">Instant Room Concierge</h3>
+        <p class="mt-1 text-sm text-[#A89F91]">Order Lahori Nashta, Kashmiri Chai, or airport transfers directly from your active booking.</p>
+      </div>
+      <div>
+        <p class="mono text-2xl font-semibold text-[#D4AF7A]">03</p>
+        <h3 class="serif mt-2 text-lg font-medium text-[#F5EFE6]">Live Inventory Sync</h3>
+        <p class="mt-1 text-sm text-[#A89F91]">Backed by PostgreSQL / Supabase for real-time availability across every city.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-white/10 py-6 text-center text-xs text-[#6F675C]">
+    © 2026 Solène Stays · Hand-picked boutique hospitality
+  </footer>
+</div>
+
+<div id="app" class="hidden min-h-screen bg-[#FAF7F2] text-[#222222]"></div>
+
+<div id="toast" class="sol-modal fixed bottom-16 right-5 z-[70] hidden max-w-xs rounded-2xl border border-white/10 bg-[#222] p-4 text-sm text-white shadow-xl" role="status"></div>
+
+<script src="/js/bookings.js?v=stitch2"></script>
+<script src="/js/services.js?v=stitch2"></script>
+<script src="/js/admin.js?v=stitch3"></script>
+<script src="/js/app.js?v=stitch2"></script>
+<script>
+const $ = s => document.querySelector(s);
+const state = { role: 'Customer', method: 'password', challengeId: null, demoCode: '', secs: 30, timer: null, busy: false };
+const spinner = '<svg class="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="9" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9"/></svg>';
+
+const api = async (path, body) => {
+  const r = await fetch('/api/auth' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+  return data;
+};
+const show = id => { ['login', 'signup', 'otp'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== id)); };
+const err = (el, msg) => { el.textContent = msg; el.classList.toggle('hidden', !msg); };
+
+/* ---------- Button click ripple & scroll-reveal ---------- */
+document.addEventListener('pointerdown', e => {
+  const btn = e.target.closest('button, .sol-btn');
+  if (!btn || btn.disabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = btn.getBoundingClientRect();
+  const s = Math.max(r.width, r.height);
+  const wave = document.createElement('span');
+  wave.className = 'sol-ripple';
+  wave.style.width = wave.style.height = s + 'px';
+  wave.style.left = (e.clientX - r.left - s / 2) + 'px';
+  wave.style.top = (e.clientY - r.top - s / 2) + 'px';
+  btn.appendChild(wave);
+  wave.addEventListener('animationend', () => wave.remove());
+});
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ---------- Step 1 ---------- */
+function paintLogin() {
+  document.querySelectorAll('.role').forEach(b => { const on = b.dataset.role === state.role;
+    b.setAttribute('aria-selected', on); b.className = 'role rounded-full py-2 transition ' + (on ? 'bg-[#F5EFE6] shadow text-[#110E0C] font-semibold' : 'text-[#A89F91] hover:text-[#F5EFE6]'); });
+  document.querySelectorAll('.method').forEach(b => { const on = b.dataset.method === state.method;
+    b.setAttribute('aria-selected', on); b.className = 'method -mb-px border-b-2 pb-2 ' + (on ? 'border-[#D4AF7A] text-[#F5EFE6]' : 'border-transparent text-[#A89F91] hover:text-[#F5EFE6]'); });
+  const pw = state.method === 'password', cust = state.role === 'Customer';
+  $('#pw-wrap').classList.toggle('hidden', !pw);
+  $('#id-label').textContent = pw ? 'Email' : 'Email or phone';
+  $('#identifier').placeholder = cust ? 'customer@solene.com' : 'admin@solene.com';
+  $('#submit').textContent = pw ? 'Continue' : 'Send verification code';
+}
+document.querySelectorAll('.role').forEach(b => b.onclick = () => { state.role = b.dataset.role; paintLogin(); });
+document.querySelectorAll('.method').forEach(b => b.onclick = () => { state.method = b.dataset.method; err($('#login-error'), ''); paintLogin(); });
+$('#eye').onclick = () => { const p = $('#password'), h = p.type === 'password'; p.type = h ? 'text' : 'password'; $('#eye').setAttribute('aria-label', h ? 'Hide password' : 'Show password'); };
+$('#forgot').onclick = e => { e.preventDefault(); toast('Password reset isn’t available yet. Contact support to recover your account.'); };
+document.querySelectorAll('.sso').forEach(b => b.onclick = () => toast('Single sign-on isn’t set up for this workspace yet. Use your email.'));
+
+$('#login-form').onsubmit = async e => {
+  e.preventDefault(); if (state.busy) return;
+  const id = $('#identifier').value.trim(), pw = $('#password').value, e1 = $('#login-error');
+  if (!id) return err(e1, 'Enter your email' + (state.method === 'code' ? ' or phone number.' : '.'));
+  if (state.method === 'password' && !pw) return err(e1, 'Enter your password.');
+  err(e1, ''); state.mode = 'login'; busy(true);
+  try {
+    const res = state.method === 'password'
+      ? await api('/login', { role: state.role, email: id, password: pw })
+      : await api('/otp/request', { role: state.role, identifier: id });
+    startOtp(res);
+  } catch (x) { err(e1, x.message); } finally { busy(false); }
+};
+function busy(on) { state.busy = on; const b = $('#submit'); b.disabled = on; b.innerHTML = on ? spinner : (state.method === 'password' ? 'Continue' : 'Send verification code'); }
+
+/* ---------- Step 2 ---------- */
+const boxes = [];
+for (let i = 0; i < 6; i++) {
+  const el = document.createElement('input');
+  el.inputMode = 'numeric'; el.maxLength = 1; el.autocomplete = i ? 'off' : 'one-time-code';
+  el.setAttribute('aria-label', `Digit ${i + 1} of 6`);
+  el.className = 'otp-box mono h-14 w-12 rounded-xl border border-white/15 bg-[#120F0D] text-center text-xl font-semibold text-[#F5EFE6]';
+  el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, '').slice(-1); if (el.value && i < 5) boxes[i + 1].focus(); if (code().length === 6) verify(); });
+  el.addEventListener('keydown', k => {
+    if (k.key === 'Backspace' && !el.value && i > 0) { boxes[i - 1].value = ''; boxes[i - 1].focus(); k.preventDefault(); }
+    if (k.key === 'ArrowLeft' && i > 0) boxes[i - 1].focus();
+    if (k.key === 'ArrowRight' && i < 5) boxes[i + 1].focus();
+  });
+  el.addEventListener('paste', p => { p.preventDefault(); fill((p.clipboardData.getData('text') || '').replace(/\D/g, '')); });
+  boxes.push(el); $('#otp').appendChild(el);
+}
+const code = () => boxes.map(b => b.value).join('');
+function fill(digits) { digits.slice(0, 6).split('').forEach((d, i) => boxes[i].value = d); (boxes[Math.min(digits.length, 5)]).focus(); if (digits.length >= 6) verify(); }
+
+function startOtp(res) {
+  state.challengeId = res.challengeId; state.demoCode = res.demoCode;
+  $('#dest').textContent = res.destination; $('#back').textContent = state.mode === 'signup' ? '← Back to sign up' : '← Back to login'; boxes.forEach(b => b.value = ''); err($('#otp-error'), '');
+  show('otp'); boxes[0].focus(); startTimer();
+  if (res.demoCode) toast(`Demo inbox: your Solène verification code is <b>${res.demoCode}</b>`, true);
+  else toast('We emailed you a 6-digit code. Check your inbox and spam folder.');
+}
+function startTimer() {
+  clearInterval(state.timer); state.secs = 30; $('#resend').classList.add('hidden'); $('#timer').classList.remove('hidden');
+  const tick = () => { $('#timer').textContent = `Resend code in 00:${String(state.secs).padStart(2, '0')}`;
+    if (state.secs-- <= 0) { clearInterval(state.timer); $('#timer').classList.add('hidden'); $('#resend').classList.remove('hidden'); } };
+  tick(); state.timer = setInterval(tick, 1000);
+}
+async function verify() {
+  if (state.busy) return; const c = code();
+  if (c.length < 6) return fail('Enter all 6 digits.');
+  state.busy = true; $('#verify').innerHTML = spinner;
+  try {
+    const r = await api('/otp/verify', { challengeId: state.challengeId, code: c, keep: state.mode !== 'signup' && $('#keep').checked });
+    clearInterval(state.timer); $('#toast').classList.add('hidden');
+    enterApp(r, true);
+  } catch (x) { fail(x.message); } finally { state.busy = false; $('#verify').textContent = 'Verify code'; }
+}
+function fail(msg) { err($('#otp-error'), msg); const o = $('#otp'); o.classList.remove('shake'); void o.offsetWidth; o.classList.add('shake');
+  boxes.forEach(b => b.style.borderColor = '#FF385C'); setTimeout(() => boxes.forEach(b => b.style.borderColor = ''), 900); boxes.forEach(b => b.value = ''); boxes[0].focus(); }
+$('#verify').onclick = verify;
+$('#resend').onclick = async () => { try { startOtp(await api('/otp/resend', { challengeId: state.challengeId })); } catch (x) { err($('#otp-error'), x.message); } };
+$('#back').onclick = () => { clearInterval(state.timer); $('#toast').classList.add('hidden'); show(state.mode === 'signup' ? 'signup' : 'login'); };
+
+/* ---------- Demo toast ---------- */
+function toast(html, autofill) {
+  const t = $('#toast');
+  t.innerHTML = `<p>${html}</p><div class="mt-3 flex gap-3">${autofill ? '<button id="af" class="rounded-lg bg-[#FF385C] px-3 py-1.5 font-semibold">Auto-fill code</button>' : ''}<button id="dm" class="text-white/70 hover:text-white">Dismiss</button></div>`;
+  t.classList.remove('hidden'); $('#dm').onclick = () => t.classList.add('hidden');
+  if (autofill) $('#af').onclick = () => { fill(state.demoCode); t.classList.add('hidden'); };
+  if (!autofill) setTimeout(() => t.classList.add('hidden'), 4000);
+}
+
+/* ---------- Sign up ---------- */
+$('#to-signup').onclick = () => { show('signup'); $('#su-name').focus(); };
+$('#to-login').onclick = () => show('login');
+$('#su-pw').oninput = e => {
+  const v = e.target.value; let n = 0;
+  if (v.length >= 8) n++; if (/[A-Z]/.test(v) && /[a-z]/.test(v)) n++; if (/\d/.test(v)) n++; if (/[^A-Za-z0-9]/.test(v)) n++;
+  const col = ['#FF385C', '#E8A317', '#7BAE3E', '#22C55E'][Math.max(n - 1, 0)];
+  document.querySelectorAll('.bar').forEach((b, i) => b.style.background = v && i < n ? col : 'rgba(255,255,255,0.1)');
+  $('#su-strength').textContent = v ? ['Weak', 'Weak', 'Fair', 'Good', 'Strong'][n] : '';
+};
+$('#signup-form').onsubmit = async e => {
+  e.preventDefault(); if (state.busy) return;
+  const f = { name: $('#su-name').value.trim(), email: $('#su-email').value.trim(), phone: $('#su-phone').value.trim(), pw: $('#su-pw').value }, e1 = $('#su-error');
+  if (f.name.length < 2) return err(e1, 'Enter your full name.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return err(e1, 'Enter a valid email address.');
+  if (f.pw.length < 8 || !/\d/.test(f.pw)) return err(e1, 'Use at least 8 characters, including a number.');
+  if (!$('#su-terms').checked) return err(e1, 'Accept the terms to create your account.');
+  err(e1, ''); state.mode = 'signup'; state.busy = true; const b = $('#su-submit'); b.disabled = true; b.innerHTML = spinner;
+  try { startOtp(await api('/signup', { role: 'Customer', name: f.name, email: f.email, phone: f.phone, password: f.pw })); }
+  catch (x) { err(e1, x.message); } finally { state.busy = false; b.disabled = false; b.textContent = 'Create account'; }
+};
+paintLogin();
+
+/* ---------- Enter / leave the signed-in app ---------- */
+function enterApp(session, fresh) {
+  $('#boot').classList.add('hidden'); $('#login-shell').classList.add('hidden'); $('#app').classList.remove('hidden');
+  if (fresh) history.replaceState(null, '', location.pathname + session.homeRoute);
+  App.start(session);
+}
+window.leaveApp = function (message) {
+  App.stop(); $('#app').classList.add('hidden'); $('#boot').classList.add('hidden'); $('#login-shell').classList.remove('hidden');
+  history.replaceState(null, '', location.pathname);
+  $('#password').value = ''; $('#identifier').value = ''; show('login'); paintLogin();
+  if (message) toast(message);
+};
+(async () => {
+  try { const r = await fetch('/api/auth/me'); if (r.ok) return enterApp(await r.json(), false); } catch { /* offline: fall through to login */ }
+  $('#boot').classList.add('hidden'); $('#login-shell').classList.remove('hidden');
+})();
+</script>
+</body>
+</html>
