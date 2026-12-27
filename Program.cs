@@ -112,9 +112,12 @@ auth.MapPost("/otp/verify", async (HttpContext http, IAuthService s, VerifyDto d
     }
 });
 
-auth.MapGet("/me", (ClaimsPrincipal u) => Results.Ok(new SessionDto(
-        u.Identity!.Name ?? "", u.FindFirstValue(ClaimTypes.Role) ?? "", u.FindFirstValue("workspace") ?? "", u.FindFirstValue("home") ?? "#/rooms")))
-    .RequireAuthorization();
+auth.MapGet("/me", (ClaimsPrincipal u) =>
+{
+    if (u.Identity?.IsAuthenticated != true) return Results.Ok(new { authenticated = false });
+    return Results.Ok(new SessionDto(
+        u.Identity.Name ?? "", u.FindFirstValue(ClaimTypes.Role) ?? "", u.FindFirstValue("workspace") ?? "", u.FindFirstValue("home") ?? "#/rooms"));
+});
 
 auth.MapPost("/logout", async (HttpContext http) =>
 {

@@ -1,4 +1,4 @@
-/* Solène Stays — Module 4: Guest Hospitality Services (FR-07 Laundry, FR-08 Cleaning, FR-09 Food Delivery).
+﻿/* Solène Stays — Module 4: Guest Hospitality Services (FR-07 Laundry, FR-08 Cleaning, FR-09 Food Delivery).
    app.js passes ctx = { api, esc, rs, say, ICON, FALLBACK }. */
 window.GuestServices = (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -190,8 +190,8 @@ window.GuestServices = (() => {
               </tr></thead>
               <tbody class="divide-y divide-[#F2F2F2]">
                 ${data.laundryRequests.map((r, idx) => `<tr style="--i:${idx}" class="stagger-item transition-colors hover:bg-[#FAF7F2]/60">
-                  <td class="mono py-3 pr-3 font-semibold whitespace-nowrap">${esc(r.reference)}</td>
-                  <td class="py-3 pr-3"><span class="font-medium">${esc(r.roomName)}</span><span class="mono block text-xs text-[#717171]">${esc(r.bookingRef)}</span></td>
+                  <td class="tabular-nums py-3 pr-3 font-semibold whitespace-nowrap">${esc(r.reference)}</td>
+                  <td class="py-3 pr-3"><span class="font-medium">${esc(r.roomName)}</span><span class="tabular-nums block text-xs text-[#717171]">${esc(r.bookingRef)}</span></td>
                   <td class="py-3 pr-3 whitespace-nowrap">${fmtDate(r.requestDate)}</td>
                   <td class="py-3 pr-3 max-w-xs text-[#444]">${esc(r.details)}</td>
                   <td class="py-3 pr-3 whitespace-nowrap">${badge(REQ_BADGE, r.status)}</td>
@@ -259,8 +259,8 @@ window.GuestServices = (() => {
               </tr></thead>
               <tbody class="divide-y divide-[#F2F2F2]">
                 ${data.cleaningRequests.map((r, idx) => `<tr style="--i:${idx}" class="stagger-item transition-colors hover:bg-[#FAF7F2]/60">
-                  <td class="mono py-3 pr-3 font-semibold whitespace-nowrap">${esc(r.reference)}</td>
-                  <td class="py-3 pr-3"><span class="font-medium">${esc(r.roomName)}</span><span class="mono block text-xs text-[#717171]">${esc(r.bookingRef)}</span></td>
+                  <td class="tabular-nums py-3 pr-3 font-semibold whitespace-nowrap">${esc(r.reference)}</td>
+                  <td class="py-3 pr-3"><span class="font-medium">${esc(r.roomName)}</span><span class="tabular-nums block text-xs text-[#717171]">${esc(r.bookingRef)}</span></td>
                   <td class="py-3 pr-3 whitespace-nowrap">${fmtDateTime(r.preferredDateTime)}</td>
                   <td class="py-3 pr-3 max-w-xs text-[#444]">${esc(r.notes || 'Standard room refresh')}</td>
                   <td class="py-3 pr-3 whitespace-nowrap">${badge(REQ_BADGE, r.status)}</td>
@@ -396,8 +396,8 @@ window.GuestServices = (() => {
                 <div class="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="mono font-semibold">${esc(o.reference)}</span>
-                      <span class="text-sm text-[#717171]">${esc(o.deliveryRoom)} · <span class="mono">${esc(o.bookingRef)}</span></span>
+                      <span class="tabular-nums font-semibold">${esc(o.reference)}</span>
+                      <span class="text-sm text-[#717171]">${esc(o.deliveryRoom)} · <span class="tabular-nums">${esc(o.bookingRef)}</span></span>
                       ${badge(FOOD_BADGE, o.status)}
                     </div>
                     <p class="mt-0.5 text-xs text-[#717171]">Ordered ${fmtDateTime(o.orderDateTimeUtc)}${o.notes ? ` · Note: "${esc(o.notes)}"` : ''}</p>

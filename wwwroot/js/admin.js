@@ -1,4 +1,4 @@
-/* Solène Stays — Module 5: Admin Control Panel (FR-10).
+﻿/* Solène Stays — Module 5: Admin Control Panel (FR-10).
    Covers: Add/Edit Rooms & Room Images, Approve/Cancel Bookings, Toggle Menu Availability,
    and Advance Laundry, Cleaning, and FoodOrder statuses. */
 window.AdminPanel = (() => {
@@ -163,7 +163,7 @@ window.AdminPanel = (() => {
             </tr></thead>
             <tbody class="divide-y divide-[#F0F0F0]">
               ${list.length ? list.map((b, idx) => `<tr style="--i:${idx}" class="stagger-item transition-colors hover:bg-[#FAF7F2]/60">
-                <td class="mono px-4 py-3 font-semibold whitespace-nowrap">${esc(b.reference)}</td>
+                <td class="tabular-nums px-4 py-3 font-semibold whitespace-nowrap">${esc(b.reference)}</td>
                 <td class="px-4 py-3"><span class="font-medium">${esc(b.guestName)}</span><span class="block text-xs text-[#717171]">${esc(b.guestEmail)}</span></td>
                 <td class="px-4 py-3"><span class="font-medium">${esc(b.roomName)}</span><span class="block text-xs text-[#717171]">${esc(b.location)}</span></td>
                 <td class="px-4 py-3 whitespace-nowrap"><span>${fmtDate(b.checkIn)} – ${fmtDate(b.checkOut)}</span><span class="block text-xs text-[#717171]">${b.nights} nights · ${b.guests} guests</span></td>
@@ -285,8 +285,8 @@ window.AdminPanel = (() => {
           </tr></thead>
           <tbody class="divide-y divide-[#F0F0F0]">
             ${list.length ? list.map((r, idx) => `<tr style="--i:${idx}" class="stagger-item transition-colors hover:bg-[#FAF7F2]/60">
-              <td class="mono px-4 py-3 font-semibold whitespace-nowrap">${esc(r.reference)}</td>
-              <td class="px-4 py-3"><span class="font-medium">${esc(r.guestName)}</span><span class="block text-xs text-[#717171]">${esc(r.roomName)} · <span class="mono">${esc(r.bookingRef)}</span></span></td>
+              <td class="tabular-nums px-4 py-3 font-semibold whitespace-nowrap">${esc(r.reference)}</td>
+              <td class="px-4 py-3"><span class="font-medium">${esc(r.guestName)}</span><span class="block text-xs text-[#717171]">${esc(r.roomName)} · <span class="tabular-nums">${esc(r.bookingRef)}</span></span></td>
               <td class="px-4 py-3 whitespace-nowrap">${fmtDate(r.requestDate)}</td>
               <td class="px-4 py-3 max-w-xs text-[#444]">${esc(r.details)}</td>
               <td class="px-4 py-3 whitespace-nowrap">${badge(SVC_BADGE, r.status)}</td>
@@ -319,8 +319,8 @@ window.AdminPanel = (() => {
           </tr></thead>
           <tbody class="divide-y divide-[#F0F0F0]">
             ${list.length ? list.map((r, idx) => `<tr style="--i:${idx}" class="stagger-item transition-colors hover:bg-[#FAF7F2]/60">
-              <td class="mono px-4 py-3 font-semibold whitespace-nowrap">${esc(r.reference)}</td>
-              <td class="px-4 py-3"><span class="font-medium">${esc(r.guestName)}</span><span class="block text-xs text-[#717171]">${esc(r.roomName)} · <span class="mono">${esc(r.bookingRef)}</span></span></td>
+              <td class="tabular-nums px-4 py-3 font-semibold whitespace-nowrap">${esc(r.reference)}</td>
+              <td class="px-4 py-3"><span class="font-medium">${esc(r.guestName)}</span><span class="block text-xs text-[#717171]">${esc(r.roomName)} · <span class="tabular-nums">${esc(r.bookingRef)}</span></span></td>
               <td class="px-4 py-3 whitespace-nowrap">${fmtDateTime(r.preferredDateTime)}</td>
               <td class="px-4 py-3 max-w-xs text-[#444]">${esc(r.notes || 'Standard room refresh')}</td>
               <td class="px-4 py-3 whitespace-nowrap">${badge(SVC_BADGE, r.status)}</td>
@@ -353,8 +353,8 @@ window.AdminPanel = (() => {
           </tr></thead>
           <tbody class="divide-y divide-[#F0F0F0]">
             ${list.length ? list.map((o, idx) => `<tr style="--i:${idx}" class="stagger-item transition-colors hover:bg-[#FAF7F2]/60">
-              <td class="px-4 py-3 whitespace-nowrap"><span class="mono font-semibold">${esc(o.reference)}</span><span class="block text-xs text-[#717171]">${fmtDateTime(o.orderDateTimeUtc)}</span></td>
-              <td class="px-4 py-3"><span class="font-medium">${esc(o.guestName)}</span><span class="block text-xs text-[#717171]">${esc(o.deliveryRoom)} (<span class="mono">${esc(o.bookingRef)}</span>)</span>${o.notes ? `<span class="block text-xs italic text-[#555]">“${esc(o.notes)}”</span>` : ''}</td>
+              <td class="px-4 py-3 whitespace-nowrap"><span class="tabular-nums font-semibold">${esc(o.reference)}</span><span class="block text-xs text-[#717171]">${fmtDateTime(o.orderDateTimeUtc)}</span></td>
+              <td class="px-4 py-3"><span class="font-medium">${esc(o.guestName)}</span><span class="block text-xs text-[#717171]">${esc(o.deliveryRoom)} (<span class="tabular-nums">${esc(o.bookingRef)}</span>)</span>${o.notes ? `<span class="block text-xs italic text-[#555]">“${esc(o.notes)}”</span>` : ''}</td>
               <td class="px-4 py-3 text-xs">${o.items.map(i => `<div><b>${i.quantity}×</b> ${esc(i.itemName)} <span class="text-[#717171] tabular-nums">(${rs(i.subtotal)})</span></div>`).join('')}</td>
               <td class="px-4 py-3 font-semibold tabular-nums whitespace-nowrap">${rs(o.totalAmount)}</td>
               <td class="px-4 py-3 whitespace-nowrap">${badge(FOOD_BADGE, o.status)}</td>
@@ -389,7 +389,7 @@ window.AdminPanel = (() => {
       dlg.innerHTML = `<div role="dialog" aria-modal="true" class="sol-modal max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
         <div class="flex items-start justify-between gap-3 border-b border-[#EEE] pb-3">
           <div>
-            <div class="flex items-center gap-2"><span class="mono text-xs font-semibold text-[#717171]">${esc(b.reference)}</span>${badge(BK_BADGE, b.status)}${badge(PAY_BADGE, b.payment.status)}</div>
+            <div class="flex items-center gap-2"><span class="tabular-nums text-xs font-semibold text-[#717171]">${esc(b.reference)}</span>${badge(BK_BADGE, b.status)}${badge(PAY_BADGE, b.payment.status)}</div>
             <h2 class="serif mt-1 text-2xl font-semibold">${esc(room?.name || b.roomName)}</h2>
             <p class="text-sm text-[#717171]">${esc(room ? `${room.city} · ${room.area}` : b.location)}${room?.typeName ? ` · ${esc(room.typeName)}` : ''}</p>
           </div>
