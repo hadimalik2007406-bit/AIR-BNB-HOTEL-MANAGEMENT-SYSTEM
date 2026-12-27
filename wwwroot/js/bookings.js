@@ -49,70 +49,21 @@ window.Bookings = (() => {
           </div>
           <label class="mt-3 block text-sm font-medium">Guests
             <select id="bk-guests" class="mt-1 w-full rounded-xl border border-[#DDD] bg-white px-3 py-2.5 text-sm">${Array.from({ length: room.maxGuests }, (_, i) => `<option value="${i + 1}">${i + 1} ${i ? 'guests' : 'guest'}</option>`).join('')}</select></label>
-          <fieldset class="mt-4"><legend class="text-sm font-medium">Payment method</legend>
-            <div class="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Payment method">
-              <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-[#DDD] p-2.5 text-sm transition-all duration-150 hover:border-[#C81446]/60 has-[:checked]:border-[#C81446] has-[:checked]:bg-[#FFF5F7] has-[:checked]:shadow-sm">
-                <input type="radio" name="bk-pay" value="JazzCash" checked class="accent-[#C81446]">
-                <span><b class="block leading-tight">JazzCash</b><span class="text-xs text-[#595959]">Mobile wallet</span></span>
+          <fieldset class="mt-4"><legend class="text-sm font-medium">Payment</legend>
+            <div class="mt-1.5 rounded-xl border border-[#C81446] bg-[#FFF5F7] p-3 text-sm">
+              <label class="flex cursor-pointer items-start gap-2.5">
+                <input type="radio" name="bk-pay" value="PayAtProperty" checked class="mt-0.5 accent-[#C81446]">
+                <span><b class="block leading-tight">Pay at property</b><span class="text-xs text-[#595959]">Your reservation is held and payment stays Pending until check-in.</span></span>
               </label>
-              <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-[#DDD] p-2.5 text-sm transition-all duration-150 hover:border-[#C81446]/60 has-[:checked]:border-[#C81446] has-[:checked]:bg-[#FFF5F7] has-[:checked]:shadow-sm">
-                <input type="radio" name="bk-pay" value="Easypaisa" class="accent-[#C81446]">
-                <span><b class="block leading-tight">Easypaisa</b><span class="text-xs text-[#595959]">Mobile account</span></span>
-              </label>
-              <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-[#DDD] p-2.5 text-sm transition-all duration-150 hover:border-[#C81446]/60 has-[:checked]:border-[#C81446] has-[:checked]:bg-[#FFF5F7] has-[:checked]:shadow-sm">
-                <input type="radio" name="bk-pay" value="PayAtProperty" class="accent-[#C81446]">
-                <span><b class="block leading-tight">Pay at property</b><span class="text-xs text-[#595959]">Pay on arrival</span></span>
-              </label>
-            </div>
-            <div id="bk-wallet-box" class="mt-3 rounded-xl border border-[#E5E5E5] bg-[#FAF7F2] p-3 text-sm transition-all">
-              <div class="flex items-center justify-between">
-                <span id="bk-wallet-badge" class="inline-flex items-center gap-1.5 rounded-full bg-[#C81446] px-2.5 py-0.5 text-xs font-semibold text-white">JazzCash</span>
-                <span class="text-xs text-[#595959]">Simulated PK gateway</span>
-              </div>
-              <div id="bk-wallet-fields" class="mt-2.5 space-y-2">
-                <label class="block text-xs font-medium text-[#333]">Mobile number (03XX-XXXXXXX)
-                  <input id="bk-mobile" type="tel" inputmode="numeric" maxlength="12" placeholder="0300-1234567" class="mt-1 w-full rounded-lg border border-[#DDD] bg-white px-3 py-2 text-sm tabular-nums">
-                </label>
-                <div class="grid grid-cols-2 gap-2">
-                  <label class="block text-xs font-medium text-[#333]">CNIC last 6 digits
-                    <input id="bk-cnic" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="mt-1 w-full rounded-lg border border-[#DDD] bg-white px-3 py-2 text-sm tabular-nums">
-                  </label>
-                  <label class="block text-xs font-medium text-[#333]">4-digit MPIN
-                    <input id="bk-mpin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="mt-1 w-full rounded-lg border border-[#DDD] bg-white px-3 py-2 text-sm tabular-nums">
-                  </label>
-                </div>
-              </div>
-              <p id="bk-wallet-note" class="mt-2 hidden text-xs text-[#595959]"></p>
             </div>
           </fieldset>
           <div id="bk-alert" role="alert" class="mt-4 hidden rounded-xl border border-[#F4C7C3] bg-[#FDECEA] p-3 text-sm text-[#9B1C1C]"></div>
           <div id="bk-sum" class="mt-4 text-sm" aria-live="polite"></div>
-          <button id="bk-go" disabled class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#C81446] py-3 font-semibold text-white transition hover:bg-[#A80F39] disabled:cursor-not-allowed disabled:opacity-40">Reserve &amp; Pay</button>
+          <button id="bk-go" disabled class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#C81446] py-3 font-semibold text-white transition hover:bg-[#A80F39] disabled:cursor-not-allowed disabled:opacity-40">Reserve</button>
         </div>
       </section>`;
     const inEl = $('#bk-in', slot), outEl = $('#bk-out', slot), go = $('#bk-go', slot), alertEl = $('#bk-alert', slot), sum = $('#bk-sum', slot);
-    const walletBox = $('#bk-wallet-box', slot), walletBadge = $('#bk-wallet-badge', slot), walletFields = $('#bk-wallet-fields', slot), walletNote = $('#bk-wallet-note', slot);
-    const mobileEl = $('#bk-mobile', slot), cnicEl = $('#bk-cnic', slot), mpinEl = $('#bk-mpin', slot);
     let seq = 0, ok = false, busy = false;
-
-    const selectedMethod = () => slot.querySelector('input[name=bk-pay]:checked').value;
-    function syncPayUi() {
-      const m = selectedMethod();
-      walletBadge.textContent = m === 'PayAtProperty' ? 'Pay at Property' : m;
-      walletBadge.className = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold text-white ' +
-        (m === 'JazzCash' ? 'bg-[#C81446]' : m === 'Easypaisa' ? 'bg-[#15803D]' : 'bg-[#595959]');
-      const isWallet = m === 'JazzCash' || m === 'Easypaisa';
-      walletFields.classList.toggle('hidden', !isWallet);
-      walletNote.classList.toggle('hidden', isWallet);
-      if (m === 'PayAtProperty') walletNote.textContent = 'Your booking is held and payment stays Pending until check-in.';
-      go.textContent = m === 'PayAtProperty' ? 'Reserve' : `Pay with ${m}`;
-    }
-    slot.querySelectorAll('input[name=bk-pay]').forEach(r => r.addEventListener('change', () => { showAlert(''); syncPayUi(); }));
-    if (mobileEl) mobileEl.addEventListener('input', () => {
-      let d = mobileEl.value.replace(/\D/g, '').slice(0, 11);
-      mobileEl.value = d.length > 4 ? d.slice(0, 4) + '-' + d.slice(4) : d;
-    });
-    syncPayUi();
 
     const showAlert = msg => { alertEl.textContent = msg || ''; alertEl.classList.toggle('hidden', !msg); };
     const setReady = v => { ok = v; go.disabled = !v || busy; };
@@ -156,40 +107,18 @@ window.Bookings = (() => {
 
     go.onclick = async () => {
       if (!ok || busy) return;
-      const uiMethod = selectedMethod();
-      let gwMeta = null;
-      if (uiMethod === 'JazzCash' || uiMethod === 'Easypaisa') {
-        const mob = (mobileEl.value || '').replace(/\D/g, '');
-        const cnic = (cnicEl.value || '').replace(/\D/g, '');
-        const pin = (mpinEl.value || '').replace(/\D/g, '');
-        if (!/^03\d{9}$/.test(mob)) return showAlert(`Enter a valid ${uiMethod} mobile number (03XX-XXXXXXX).`);
-        if (cnic.length !== 6) return showAlert('Enter the last 6 digits of your CNIC.');
-        if (pin.length !== 4) return showAlert('Enter your 4-digit MPIN.');
-        gwMeta = { channel: uiMethod, mobile: mob.slice(0, 4) + '-***' + mob.slice(-4), ref: (uiMethod === 'JazzCash' ? 'JC-' : 'EP-') + Math.floor(100000 + Math.random() * 900000) };
-      }
-
-      busy = true; go.disabled = true; showAlert('');
-      const spin = '<svg class="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="9" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9"/></svg>';
+      busy = true; go.disabled = true; go.textContent = 'Reserving…'; showAlert('');
       try {
-        if (uiMethod === 'JazzCash' || uiMethod === 'Easypaisa') {
-          go.innerHTML = `${spin} Connecting to ${uiMethod}…`;
-          await new Promise(r => setTimeout(r, 650));
-          go.innerHTML = `${spin} Verifying MPIN…`;
-          await new Promise(r => setTimeout(r, 650));
-        } else {
-          go.innerHTML = `${spin} Confirming…`;
-        }
-        const backendMethod = uiMethod === 'PayAtProperty' ? 'PayAtProperty' : 'Card';
         const b = await api('POST', '/bookings', { roomId: room.id, checkIn: inEl.value, checkOut: outEl.value,
-          guests: +$('#bk-guests', slot).value, method: backendMethod });
-        confirmation(b, gwMeta);
+          guests: +$('#bk-guests', slot).value, method: 'PayAtProperty' });
+        confirmation(b);
       } catch (e) {
         if (e.message === 'session') return;
-        showAlert(e.message); loadBlocked(); refresh().then(() => showAlert(e.message));   // someone may have just taken these dates
-      } finally { busy = false; syncPayUi(); go.disabled = !ok; }
+        showAlert(e.message); loadBlocked(); refresh().then(() => showAlert(e.message));
+      } finally { busy = false; go.textContent = 'Reserve'; go.disabled = !ok; }
     };
 
-    function confirmation(b, gwMeta) {
+    function confirmation(b) {
       $('#bk-form', slot).innerHTML = `
         <div class="sol-modal mt-4 text-center" role="status">
           <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#E8F7EE] text-[#15803D]"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="tick" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
@@ -201,8 +130,6 @@ window.Bookings = (() => {
           <div class="flex justify-between"><dt class="text-[#595959]">Guests</dt><dd class="font-medium">${b.guests}</dd></div>
           <div class="flex justify-between border-t border-[#E5E5E5] pt-2 text-base"><dt class="font-semibold">Total</dt><dd class="font-semibold">${rs(b.total)}</dd></div>
           <div class="flex items-center justify-between"><dt class="text-[#595959]">Payment</dt><dd>${payBadge(b)}</dd></div>
-          ${gwMeta ? `<div class="flex justify-between"><dt class="text-[#595959]">Gateway</dt><dd class="font-medium">${esc(gwMeta.channel)} (${esc(gwMeta.mobile)})</dd></div>` : ''}
-          ${(gwMeta?.ref || b.payment.transactionRef) ? `<div class="flex justify-between"><dt class="text-[#595959]">Receipt Ref</dt><dd class="font-medium tabular-nums">${esc(gwMeta?.ref || b.payment.transactionRef)}</dd></div>` : ''}
         </dl>
         <a href="#/bookings" class="mt-4 flex w-full items-center justify-center rounded-xl bg-[#C81446] py-3 font-semibold text-white hover:bg-[#A80F39]">View my bookings</a>`;
       loadBlocked();
